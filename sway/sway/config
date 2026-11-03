@@ -75,6 +75,14 @@ include /etc/sway/config-vars.d/*
 
 output eDP-1 position 0,0
 output DP-3 position 0,1080
+# Monitors matched by "make model serial" so each gets its own mode on any port.
+# ASUS MX299 ultrawide (EDID only advertises 1920x1080 over HDMI)
+# Directly above the laptop, centred: x = -(2560-1920)/2, y = -1080.
+output "Ancor Communications Inc ASUS MX299 D9LMTF066552" mode --custom 2560x1080@60Hz position -320,-1080
+# Lenovo L27-4C
+output "Lenovo Group Limited L27-4C UR1072RM" mode 1920x1080@143.847Hz position 1920,0
+# LG HDR 4K
+output "Goldstar Company Ltd LG HDR 4K 0x00000F38" mode 3840x2160@60Hz scale 1.5 position 1920,0
 
 #
 # You can get the names of your outputs by running: swaymsg -t get_outputs
