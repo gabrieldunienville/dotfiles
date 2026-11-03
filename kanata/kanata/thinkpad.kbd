@@ -1,0 +1,103 @@
+;; Kanata config for the ThinkPad built-in keyboard.
+;; Goal: mirror the ZSA Voyager layout on the laptop keyboard (see ../README.md).
+;;
+;; Emergency exit: press lctl + spc + esc together (physical keys, before remapping).
+;; Docs: https://github.com/jtroo/kanata/blob/main/docs/config.adoc
+
+(defcfg
+  ;; Only grab the built-in keyboard + TrackPoint (its 3 physical buttons above the
+  ;; touchpad). External boards (Voyager, MX Keys) and the touchpad are untouched.
+  linux-dev /dev/input/by-path/platform-i8042-serio-0-event-kbd:/dev/input/by-path/platform-i8042-serio-2-event-mouse
+  ;; Keys not listed in defsrc pass through unchanged on every layer.
+  process-unmapped-keys yes
+)
+
+(defsrc
+  grv  1    2    3    4    5    6    7    8    9    0    -
+  tab  q    w    e    r    t    y    u    i    o    p    [
+  caps a    s    d    f    g    h    j    k    l    ;    '
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+       lalt spc
+  mlft mrgt
+  f4
+)
+
+(defvar
+  ;; Oryx default tapping term. First value = tap-then-hold window for key repeat.
+  tap 200
+  hold 200
+)
+
+(defalias
+  ;; Thumbs. tap-hold-release: hold activates early if another key is pressed
+  ;; and released while held (like QMK permissive hold), so fast shortcuts work.
+  tab-ctl  (tap-hold-release $tap $hold tab lctl)    ;; TrackPoint left button
+  bspc-sft (tap-hold-release $tap $hold bspc lsft)   ;; TrackPoint right button
+  spc-sym  (tap-hold-release $tap $hold spc (layer-while-held sym))
+  ;; HARDWARE QUIRK: the T15's physical lalt sends lalt+F4 at the same instant
+  ;; (confirmed in raw evdev with kanata stopped). So:
+  ;;  - f4 is blocked (XX) below; real F-keys live on the num layer.
+  ;;  - lalt uses plain timeout tap-hold, which ignores other key presses, so the
+  ;;    stray F4 can't force the hold. tap-hold-release here => Alt+F4 / tty switch.
+  ent-num  (tap-hold $tap $hold ret (layer-while-held num))
+
+  ;; Home row. caps is not a typing key, so tap-hold-release (fast Super combos).
+  ;; Letter keys use plain timeout tap-hold (like the Voyager's QMK default) so
+  ;; typing rolls never misfire as mods.
+  esc-met  (tap-hold-release $tap $hold esc lmet)
+  a-meh    (tap-hold $tap $hold a (multi lctl lalt lsft))
+  f-ca     (tap-hold $tap $hold f (multi lctl lalt))      ;; nvim <C-M-*> workspace keys
+  s-alt    (tap-hold $tap $hold s lalt)   ;; only plain Alt on this kb (lalt = Enter/L1, ralt = AltGr)
+  l-alt    (tap-hold $tap $hold l lalt)
+  d-intl   (tap-hold $tap $hold d (layer-while-held intl))
+  k-intl   (tap-hold $tap $hold k (layer-while-held intl))
+
+  ;; Caps Word (Voyager CW_TOGG, top-left of the letter rows). Ends on
+  ;; non-word key, 2s idle, or pressing it again.
+  cw       (caps-word-toggle 2000)
+)
+
+(deflayer base
+  grv  1    2    3    4    5    6    7    8    9    0    -
+  @cw  q    w    e    r    t    y    u    i    o    p    [
+  @esc-met @a-meh @s-alt @d-intl @f-ca g h j @k-intl @l-alt ;  '
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+       @ent-num  @spc-sym
+  @tab-ctl  @bspc-sft
+  XX
+)
+
+;; L1 WM-Nums (hold lalt). Left: sway workspaces (Super+1..0), Super+h/l,
+;; Super+Shift+q. Right: numpad. Number row: F-keys (F12 on rsft).
+(deflayer num
+  esc  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10  f11
+  M-S-q M-1 M-2  M-3  M-4  M-5  -    7    8    9    /    bspc
+  _    M-6  M-7  M-8  M-9  M-0  S--  4    5    6    .    ret
+  _    _    M-h  M-l  bspc spc  S-8  1    2    3    =    f12
+       _    0
+  _    _
+  _
+)
+
+;; L2 Sym-Arr (hold space). Unused keys are blocked (XX) like on the Voyager;
+;; modifiers/thumbs stay transparent (_) so Ctrl/Shift+arrow still work.
+(deflayer sym
+  XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX
+  _    /    S-,  S-9  S-[  [    ]    S-]  S-0  S-.  \    XX
+  _    S-4  S-3  S-1  S-=  =    left down up   rght XX   XX
+  _    XX   S-7  S-6  S-5  S-2  XX   XX   XX   XX   XX   _
+       _    _
+  _    _
+  _
+)
+;; L3 Int Lang (hold d or k). AltGr combos for the us altgr-intl xkb variant:
+;; a -> ä, s -> ß, u -> ü, o -> ö (Shift still works for capitals).
+(deflayer intl
+  XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX
+  _    XX   XX   XX   XX   XX   XX   RA-y XX   RA-p XX   XX
+  _    RA-q RA-s _    XX   XX   XX   XX   _    XX   XX   XX
+  _    XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   _
+       _    _
+  _    _
+  _
+)

@@ -13,11 +13,13 @@ USER_STOW_PACKAGES := \
 	wezterm:${HOME} \
 	desktop:${HOME}/.local/share/applications \
 	sway:${HOME}/.config \
-	nvim:${HOME}/.config/nvim
+	nvim:${HOME}/.config/nvim \
+	kanata:${HOME}/.config
 
 # Require sudo
 SYSTEM_STOW_PACKAGES := \
-	zsa-rules:/etc/udev/rules.d
+	zsa-rules:/etc/udev/rules.d \
+	uinput-rules:/etc/udev/rules.d
 	
 
 .PHONY: install-user install-system install uninstall-user uninstall-system uninstall
