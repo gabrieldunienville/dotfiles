@@ -25,24 +25,11 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Edit|MultiEdit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '\"\\(.tool_input.command) - \\(.tool_input.description // \"No description\")\"' >> /tmp/claude-bash-command-log.txt"
-          }
-        ]
-      },
-      {
-        "matcher": "Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "jq '.' >> /tmp/claude_tool_events.log"
-          },
-          {
-            "type": "command",
-            "command": "if [ -n \"$NVIM_SOCKET\" ]; then nvr --servername \"$NVIM_SOCKET\" -c \"WorkspaceReloadCodeBuffer $(jq -r '.tool_response.filePath')\"; fi"
+            "command": "if [ -n \"$NVIM\" ]; then timeout 5 nvr --nostart --servername \"$NVIM\" -c \"WorkspaceReloadCodeBuffer $(jq -r '.tool_response.filePath')\"; fi"
           }
         ]
       }
@@ -70,5 +57,6 @@
   "agentPushNotifEnabled": true,
   "feedbackSurveyState": {
     "lastShownTime": 1754076378141
-  }
+  },
+  "idleCompaction": false,
 }
