@@ -148,6 +148,11 @@ vim.keymap.set('n', '<leader>kx', function()
   require('folding').fold_xstate()
 end, { desc = 'Fold XState' })
 
+-- Keyword comments (highlighted by todo-comments.nvim)
+vim.keymap.set('n', '<leader>ct', '<cmd>KeywordComment TODO<CR>', { desc = 'Insert TODO comment' })
+vim.keymap.set('n', '<leader>cr', '<cmd>KeywordComment REVIEW<CR>', { desc = 'Insert REVIEW comment' })
+vim.keymap.set('n', '<leader>cn', '<cmd>KeywordComment NOTE<CR>', { desc = 'Insert NOTE comment' })
+
 -- Snacks
 
 local custom_pickers = require 'pickers'

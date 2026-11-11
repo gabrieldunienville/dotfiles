@@ -215,5 +215,6 @@ require 'user_commands.config_commands'
 require 'user_commands.navigation'
 require 'user_commands.obsidian'
 require 'user_commands.lsp'
+require 'user_commands.keyword_comments'
 
 require 'startup'
