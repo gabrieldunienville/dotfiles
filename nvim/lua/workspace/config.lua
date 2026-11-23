@@ -1,5 +1,7 @@
 local M = {}
 
+-- Places: tab -> window. Static layout only; what is shown in a window is
+-- decided by targets.
 M.layout = {
   main = {
     windows = {
@@ -9,93 +11,62 @@ M.layout = {
           position = 'right',
           width = 0.45,
         },
-        buffers = {
-          claude_code = {
-            compose = true,
-            launch = function()
-              vim.cmd 'terminal claude'
-              -- vim.cmd 'terminal claude --model claude-opus-4-6'
-            end,
-          },
-          claude_code_secondary = {
-            compose = true,
-            launch = function()
-              -- vim.cmd 'terminal claude'
-              -- vim.cmd 'terminal claude --model claude-opus-4-6'
-              vim.cmd 'terminal claude --model claude-opus-5-5'
-            end,
-          },
-          testing = {
-            launch = function()
-              require('neotest').output_panel.open()
-              require('neotest').summary.open()
-            end,
-          },
-          ipython = {
-            launch = function()
-              vim.cmd 'terminal uv run ipython'
-            end,
-          },
-          free_terminal = {
-            launch = function()
-              vim.cmd 'terminal'
-            end,
-          },
-        },
       },
     },
   },
   terminals = {
     windows = {
-      primary_terminal = {
-        launch = function()
-          vim.cmd 'terminal'
-        end,
-      },
+      primary_terminal = {},
     },
   },
   lazygit = {
     windows = {
-      lazygit = {
-        launch = function()
-          vim.cmd 'terminal lazygit'
-        end,
-      },
+      lazygit = {},
     },
   },
+}
+
+-- Targets: what <C-M-*> jumps to. Each target lives in a place (`win`) and has
+-- a kind that defines what its `input` and `select` modes mean:
+--   plain    - single mode, just focus the buffer
+--   terminal - input = terminal mode, select = normal mode on the same buffer
+--   claude   - input = compose buffer, select = TUI in normal mode
+---@class TargetConfig
+---@field win string
+---@field kind 'plain'|'terminal'|'claude'
+---@field cmd? string        terminal kind: command for :terminal ('' = shell)
+---@field launch? fun():nil  plain kind: create the buffer in the current window
+
+---@type table<string, TargetConfig>
+M.targets = {
+  code = { win = 'code', kind = 'plain' },
+  claude = { win = 'tools', kind = 'claude' },
+  testing = {
+    win = 'tools',
+    kind = 'plain',
+    launch = function()
+      require('neotest').output_panel.open()
+      require('neotest').summary.open()
+    end,
+  },
+  ipython = { win = 'tools', kind = 'terminal', cmd = 'uv run ipython' },
+  free_terminal = { win = 'tools', kind = 'terminal', cmd = '' },
+  terminal = { win = 'primary_terminal', kind = 'terminal', cmd = '' },
+  lazygit = { win = 'lazygit', kind = 'terminal', cmd = 'lazygit' },
 }
 
 ---@class WinConfig
 ---@field tab_name string
 ---@field win_args? table<string, any>
----@field launch? fun():nil
-
----@class BufferConfig
----@field tab_name string
----@field win_name string
----@field launch? fun():nil
----@field compose? boolean
 
 local win_items = {}
-local buf_items = {}
 
 for tab_name, tab_config in pairs(M.layout) do
   for win_name, win_config in pairs(tab_config.windows) do
     win_items[win_name] = {
       tab_name = tab_name,
       win_args = win_config.win_args,
-      launch = win_config.launch,
     }
-    if win_config.buffers then
-      for buf_name, buf_config in pairs(win_config.buffers) do
-        buf_items[buf_name] = {
-          tab_name = tab_name,
-          win_name = win_name,
-          launch = buf_config.launch,
-          compose = buf_config.compose,
-        }
-      end
-    end
   end
 end
 
@@ -105,14 +76,11 @@ function M.get_win_config(win_name)
   return win_items[win_name]
 end
 
----@param buf_name string
----@return BufferConfig
-function M.get_buf_config(buf_name)
-  return buf_items[buf_name]
+---@param name string
+---@return TargetConfig
+function M.get_target(name)
+  return M.targets[name]
 end
-
--- vim.print(win_items)
--- vim.print(buf_items)
 
 M.primary_win_by_tab = {}
 for key, value in pairs(win_items) do

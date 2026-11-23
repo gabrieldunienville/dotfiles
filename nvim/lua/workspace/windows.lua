@@ -24,6 +24,11 @@ function M.open_window(window_name)
   -- Directly open window if it exists
   local win = state.get().windows[window_name]
   if win then
+    -- Snacks considers the window invalid if its buffer changed without it
+    -- noticing (e.g. set from a non-nested autocmd) and would open a new one.
+    if win.win and vim.api.nvim_win_is_valid(win.win) then
+      win.buf = vim.api.nvim_win_get_buf(win.win)
+    end
     win:show()
     win:focus()
     return
@@ -44,11 +49,6 @@ function M.open_window(window_name)
     win = Snacks.win.new {
       position = 'current',
       buf = vim.api.nvim_get_current_buf(),
-      on_win = function()
-        if win_config.launch() then
-          win_config.launch()
-        end
-      end,
       -- minimal = false,
       wo = {
         winhighlight = 'Normal:WorkspaceFocused,NormalNC:WorkspaceUnfocused',
@@ -58,11 +58,6 @@ function M.open_window(window_name)
     win = Snacks.win.new(vim.tbl_deep_extend('force', win_config.win_args, {
       show = true,
       fixbuf = false,
-      on_win = function()
-        if win_config.launch then
-          win_config.launch()
-        end
-      end,
       -- minimal = false,
       wo = {
         winhighlight = 'Normal:WorkspaceFocused,NormalNC:WorkspaceUnfocused',
@@ -71,6 +66,16 @@ function M.open_window(window_name)
   end
 
   state.set_window(window_name, win)
+end
+
+--- Window id for a place, if it is currently open.
+---@param window_name string
+---@return integer|nil
+function M.get_win_id(window_name)
+  local win = state.get_window(window_name)
+  if win and win.win and vim.api.nvim_win_is_valid(win.win) then
+    return win.win
+  end
 end
 
 function M.hide_window(window_name)

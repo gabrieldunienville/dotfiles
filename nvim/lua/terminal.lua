@@ -23,7 +23,11 @@ vim.api.nvim_create_autocmd('TermOpen', {
 
 vim.api.nvim_create_autocmd('BufEnter', {
   pattern = 'term://*',
-  callback = function()
+  callback = function(ev)
+    -- Workspace targets manage their own input/select mode
+    if vim.b[ev.buf].workspace_managed then
+      return
+    end
     vim.cmd 'startinsert'
   end,
 })

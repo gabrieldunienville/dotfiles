@@ -1,7 +1,5 @@
 local function append_to_compose(text)
-  local state = require 'workspace.state'
-  local target_buf = state.get_active_buffer 'tools' or 'claude_code'
-  require('workspace.buffers').append_to_compose(target_buf, text)
+  require('claude_code.sessions').append(text)
 end
 
 vim.keymap.set('v', '<leader>av', function()

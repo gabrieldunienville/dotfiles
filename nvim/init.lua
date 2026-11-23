@@ -201,6 +201,7 @@ require('lazy').setup({
 })
 
 require 'keymaps'
+require 'claude_code'
 require 'workspace'
 require 'terminal'
 require 'diagnostics'
