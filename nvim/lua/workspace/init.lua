@@ -41,8 +41,14 @@ function M.setup()
     end, { desc = 'Hide ' .. name })
   end
 
-  -- Toggle input/select mode on the focused target
-  vim.keymap.set(all_modes, '<C-M-i>', targets.toggle, { desc = 'Toggle target input/select mode' })
+  -- Input/select mode of the active target (the one you're in, else the
+  -- tools window's)
+  vim.keymap.set(all_modes, '<C-M-h>', function()
+    targets.open_active 'input'
+  end, { desc = 'Active target: input mode' })
+  vim.keymap.set(all_modes, '<C-M-y>', function()
+    targets.open_active 'select'
+  end, { desc = 'Active target: select mode' })
 
   vim.keymap.set(all_modes, '<C-M-.>', '<cmd>DiffviewOpen<CR>', { desc = 'Open Diffview' })
 

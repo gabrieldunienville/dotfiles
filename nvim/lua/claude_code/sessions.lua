@@ -101,19 +101,6 @@ function M.new(opts)
   table.insert(sessions, s)
   active_id = s.id
 
-  vim.api.nvim_create_autocmd('BufEnter', {
-    buffer = s.tui_buf,
-    callback = function()
-      M.set_active(s.id, { silent = true })
-    end,
-  })
-  vim.api.nvim_create_autocmd('BufEnter', {
-    buffer = s.compose_buf,
-    callback = function()
-      M.set_active(s.id, { silent = true })
-    end,
-  })
-
   if not opts.silent then
     fire('new', s.id)
   end

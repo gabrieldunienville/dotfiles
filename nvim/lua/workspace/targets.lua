@@ -120,20 +120,21 @@ function M.refresh(name)
   end)
 end
 
---- Toggle input/select on the focused target. Outside a toggleable target,
---- go to whatever the tools window shows, in select mode.
-function M.toggle()
-  local buf = vim.api.nvim_get_current_buf()
-  local name = M.find_by_buf(buf)
-  if name then
-    local t, k, st = resolve(name)
-    if k.toggleable and k.current_mode then
-      local cur = k.current_mode(name, t, st, buf)
-      M.open(name, cur == 'input' and 'select' or 'input')
-      return
-    end
+--- The target you're in if it has modes, otherwise whatever the tools window
+--- shows (e.g. when in the code window).
+---@return string
+function M.active()
+  local name = M.find_by_buf(vim.api.nvim_get_current_buf())
+  if name and resolve(name).kind ~= 'plain' then
+    return name
   end
-  M.open(state.get_place_target 'tools' or 'claude', 'select')
+  return state.get_place_target 'tools' or 'claude'
+end
+
+--- Go to the active target in `mode`.
+---@param mode TargetMode
+function M.open_active(mode)
+  M.open(M.active(), mode)
 end
 
 function M.hide(name)
