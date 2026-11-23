@@ -22,10 +22,24 @@ local function close_compose()
   compose_win = nil
 end
 
+-- Window options are per buffer-in-window, so they must be reapplied each
+-- time a different session's compose buffer is put in the window.
+local function apply_compose_opts(win)
+  local wo = vim.wo[win]
+  wo.winfixheight = true
+  wo.number = false
+  wo.relativenumber = false
+  wo.signcolumn = 'no'
+  wo.wrap = true
+  wo.winhighlight = 'Normal:WorkspaceFocused,NormalNC:WorkspaceUnfocused'
+  wo.winbar = "%{%v:lua.require'claude_code.sessions'.winbar()%}"
+end
+
 local function ensure_compose(tools_win, buf)
   if compose_win and vim.api.nvim_win_is_valid(compose_win) then
     if vim.api.nvim_win_get_buf(compose_win) ~= buf then
       vim.api.nvim_win_set_buf(compose_win, buf)
+      apply_compose_opts(compose_win)
     end
     return compose_win
   end
@@ -35,14 +49,7 @@ local function ensure_compose(tools_win, buf)
     win = tools_win,
     height = COMPOSE_HEIGHT,
   })
-  local wo = vim.wo[compose_win]
-  wo.winfixheight = true
-  wo.number = false
-  wo.relativenumber = false
-  wo.signcolumn = 'no'
-  wo.wrap = true
-  wo.winhighlight = 'Normal:WorkspaceFocused,NormalNC:WorkspaceUnfocused'
-  wo.winbar = "%{%v:lua.require'claude_code.sessions'.winbar()%}"
+  apply_compose_opts(compose_win)
 
   -- Don't leave an orphaned compose split if the tools window is closed.
   vim.api.nvim_create_autocmd('WinClosed', {
