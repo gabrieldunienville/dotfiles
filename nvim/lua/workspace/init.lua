@@ -73,13 +73,14 @@ function M.setup()
   -- (deferred) backslash+Enter to drop to a new line after the image lands
   vim.keymap.set(tui_modes, '<C-M-S-v>', sessions.paste_image, { desc = 'Claude TUI paste clipboard image (Meh+v)' })
 
-  -- Scroll whatever the tools window shows (Meh+i/,)
+  -- Scroll the active target's window (Meh+i/, and Meh+. for bottom)
   vim.keymap.set(tui_modes, '<C-M-S-i>', function()
-    targets.scroll_tools 'up'
-  end, { desc = 'Scroll tools window up (Meh+i)' })
+    targets.scroll_active 'up'
+  end, { desc = 'Scroll active target up (Meh+i)' })
   vim.keymap.set(tui_modes, '<C-M-S-,>', function()
-    targets.scroll_tools 'down'
-  end, { desc = 'Scroll tools window down (Meh+,)' })
+    targets.scroll_active 'down'
+  end, { desc = 'Scroll active target down (Meh+,)' })
+  vim.keymap.set(tui_modes, '<C-M-S-.>', targets.scroll_active_bottom, { desc = 'Scroll active target to bottom (Meh+.)' })
 
   vim.api.nvim_create_user_command('WorkspaceReloadCodeBuffer', function(input)
     utils.reload_code_buffer_if_updated(input.args)

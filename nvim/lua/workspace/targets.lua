@@ -145,10 +145,15 @@ function M.hide(name)
   end)
 end
 
---- Scroll the tools window, whatever it shows.
+--- Window of the active target, if open.
+local function active_win()
+  return windows.get_win_id(config.get_target(M.active()).win)
+end
+
+--- Scroll the active target's window by a quarter page, without focusing it.
 ---@param direction 'up'|'down'
-function M.scroll_tools(direction)
-  local win = windows.get_win_id 'tools'
+function M.scroll_active(direction)
+  local win = active_win()
   if not win then
     return
   end
@@ -156,6 +161,18 @@ function M.scroll_tools(direction)
   local key = vim.keycode(direction == 'down' and '<C-e>' or '<C-y>')
   vim.api.nvim_win_call(win, function()
     vim.cmd(('normal! %d%s'):format(count, key))
+  end)
+end
+
+--- Jump the active target's window to its last line (latest terminal output),
+--- without focusing it.
+function M.scroll_active_bottom()
+  local win = active_win()
+  if not win then
+    return
+  end
+  vim.api.nvim_win_call(win, function()
+    vim.cmd 'normal! G'
   end)
 end
 
