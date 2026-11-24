@@ -143,7 +143,12 @@ vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'CursorHold', 'CursorHo
     end
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
       if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == '' then
-        vim.cmd.checktime(buf)
+        -- Skip buffers whose file was deleted: checktime raises E211 as a hard
+        -- error from Lua (e.g. during snacks bufdelete after removing a file).
+        local name = vim.api.nvim_buf_get_name(buf)
+        if name ~= '' and vim.uv.fs_stat(name) then
+          pcall(vim.cmd.checktime, buf)
+        end
       end
     end
   end,
