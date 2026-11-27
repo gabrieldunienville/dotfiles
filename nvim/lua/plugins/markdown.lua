@@ -47,6 +47,9 @@ return {
       pipe_table = {
         style = 'normal',
       },
+      callout = {
+        review = { raw = '[!REVIEW]', rendered = ' Review', highlight = 'RenderMarkdownError' },
+      },
     }
   end,
 }

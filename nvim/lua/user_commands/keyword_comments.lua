@@ -1,6 +1,20 @@
 -- Insert a keyword comment (e.g. `// TODO: `) above the cursor and enter insert mode.
 -- Keywords are highlighted by todo-comments.nvim.
+-- In markdown, inserts a `> [!KEYWORD]` callout instead (rendered by render-markdown.nvim).
 local function insert_keyword_comment(keyword)
+  if vim.bo.filetype == 'markdown' then
+    local row = vim.api.nvim_win_get_cursor(0)[1]
+    local lines = { '> [!' .. keyword .. ']', '> ' }
+    -- A non-blank line right after a quote would be lazily continued into it
+    if vim.trim(vim.api.nvim_get_current_line()) ~= '' then
+      table.insert(lines, '')
+    end
+    vim.api.nvim_buf_set_lines(0, row - 1, row - 1, false, lines)
+    vim.api.nvim_win_set_cursor(0, { row + 1, 2 })
+    vim.cmd 'startinsert!'
+    return
+  end
+
   -- Context-aware commentstring (e.g. JSX inside TSX), falling back to the buffer's
   local ok, cs = pcall(function()
     return require('ts_context_commentstring').calculate_commentstring()
