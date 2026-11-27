@@ -4,13 +4,14 @@
 local function insert_keyword_comment(keyword)
   if vim.bo.filetype == 'markdown' then
     local row = vim.api.nvim_win_get_cursor(0)[1]
-    local lines = { '> [!' .. keyword .. ']', '> ' }
+    -- Empty '>' line stops prettier (proseWrap: always) joining the body onto the marker line
+    local lines = { '> [!' .. keyword .. ']', '>', '> ' }
     -- A non-blank line right after a quote would be lazily continued into it
     if vim.trim(vim.api.nvim_get_current_line()) ~= '' then
       table.insert(lines, '')
     end
     vim.api.nvim_buf_set_lines(0, row - 1, row - 1, false, lines)
-    vim.api.nvim_win_set_cursor(0, { row + 1, 2 })
+    vim.api.nvim_win_set_cursor(0, { row + 2, 2 })
     vim.cmd 'startinsert!'
     return
   end

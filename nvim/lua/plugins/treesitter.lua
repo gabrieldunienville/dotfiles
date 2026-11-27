@@ -66,7 +66,9 @@ return {
 
     ---@diagnostic disable-next-line: missing-fields
     require('nvim-treesitter.configs').setup(opts)
-    --
+
+    -- Keep comment continuation lines indented (see module)
+    require 'ts_comment_indent'
 
     -- vim.treesitter.language.register('html', 'jinja.html')
     vim.treesitter.language.register('htmldjango', 'jinja.html')

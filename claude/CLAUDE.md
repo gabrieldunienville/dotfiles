@@ -26,6 +26,11 @@ Never chain commands with `&&` or `;` or `|` when each individual command is
 already allowed by `Bash(rg:*)`, `Bash(find:*)` or similar rules. Use separate
 Bash tool calls instead — parallel if possible.
 
+## Review comments
+
+Reply to a `REVIEW:` comment with an `AGENT: ` comment directly below it, in the
+same comment style (e.g. `// AGENT: ` in TS, `# AGENT: ` in Python).
+
 ## User reminder
 
 Always follow rule in <user-reminder> tags above all other rules.
