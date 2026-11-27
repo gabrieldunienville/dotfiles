@@ -13,6 +13,36 @@ return {
   config = function(_, opts)
     require('todo-comments').setup(opts)
 
+    -- Soften the body text of these keywords by blending it 50/50 with the Comment
+    -- colour. The keyword badge (TodoBg*) keeps the full colour.
+    local soften = { 'REVIEW', 'AGENT' }
+    local function blend(a, b)
+      local function ch(c, shift)
+        return math.floor(c / 2 ^ shift) % 256
+      end
+      local r = math.floor((ch(a, 16) + ch(b, 16)) / 2)
+      local g = math.floor((ch(a, 8) + ch(b, 8)) / 2)
+      local bl = math.floor((ch(a, 0) + ch(b, 0)) / 2)
+      return r * 2 ^ 16 + g * 2 ^ 8 + bl
+    end
+    local function soften_highlights()
+      local comment = vim.api.nvim_get_hl(0, { name = 'Comment', link = false }).fg
+      for _, kw in ipairs(soften) do
+        local fg = vim.api.nvim_get_hl(0, { name = 'TodoBg' .. kw, link = false }).bg
+        if comment and fg then
+          vim.api.nvim_set_hl(0, 'TodoFg' .. kw, { fg = blend(fg, comment) })
+        end
+      end
+    end
+    soften_highlights()
+    -- todo-comments recreates its highlights on ColorScheme; reapply after it
+    vim.api.nvim_create_autocmd('ColorScheme', {
+      group = vim.api.nvim_create_augroup('TodoCommentsSoften', { clear = true }),
+      callback = function()
+        vim.schedule(soften_highlights)
+      end,
+    })
+
     -- Fix multiline highlights dropping partway down a comment block.
     -- todo-comments re-highlights in chunks (edited line ± multiline_context, or the
     -- visible window). A chunk starting mid-block can't see the keyword above it, so
