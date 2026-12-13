@@ -107,7 +107,7 @@ window#waybar {
     padding: 2px 8px;
 }
 
-#custom-hostname {
+#custom-hostname, #custom-project {
     background: transparent;
     color: #ffffff;
     padding: 2px 8px;

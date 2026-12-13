@@ -25,14 +25,15 @@
 
     // Choose the order of the modules
     "modules-center": ["sway/workspaces", "tray"],
-    "modules-left": ["custom/hostname"],
+    "modules-left": ["custom/hostname", "custom/project"],
     "modules-right": [ "custom/brightness", "custom/audio","network","battery","clock"],
 
     // Configuration for individual modules
      "sway/workspaces": {
          "disable-scroll": true,
          "all-outputs": false,
-         "format": "{name}",
+         // {value} not {name}: {name} would show a parked "project:9" as just "9"
+         "format": "{value}",
     },
 
     "tray": {
@@ -88,6 +89,15 @@
         "interval": "once",
         "exec": "~/.config/sway/audio.sh",
         "on-click": "pavucontrol",
+    },
+
+    // Active project, see ~/.config/sway/project.sh
+    "custom/project": {
+        "format": "[{}]",
+        "signal": 9,
+        "interval": "once",
+        "exec": "~/.config/sway/project.sh status",
+        "on-click": "~/.config/sway/project.sh pick",
     },
 
     "custom/hostname": {
