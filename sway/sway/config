@@ -35,6 +35,8 @@ smart_gaps on
 default_border pixel 2
 # Only show borders when windows are tiled side by side:
 smart_borders on
+# Hide the tab bar when there is only one tab:
+hide_edge_borders --i3 none
 
 # Set the Wallpaper:
 output * bg $HOME/wallpapers/a_moon_over_a_mountain.png fill
