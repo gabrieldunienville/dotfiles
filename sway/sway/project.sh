@@ -1,14 +1,19 @@
 #!/bin/bash
 # Per-project workspaces for sway.
 #
-# The active project's workspaces keep their plain names (7, 9), so the normal
-# $mod+7 / $mod+9 bindings always reach them. Other projects' workspaces are
-# parked as "<project>:7", "<project>:9". All other workspaces are shared.
+# The active project's workspaces (see SLOTS) keep their plain names, e.g. "9",
+# so the normal $mod+9 binding always reaches them. Other projects' workspaces
+# are parked as e.g. "<project>:9". Workspaces not in SLOTS are shared.
 #
-# Usage: project.sh pick | last | switch NAME | status
+# Usage: project.sh pick            choose a project to switch to
+#        project.sh last            switch to the previous project
+#        project.sh switch NAME
+#        project.sh rename [NAME]   rename the current project
+#        project.sh move [NAME]     send the focused window to another project
+#        project.sh status          print the current project
 
 # Workspaces that belong to a project:
-SLOTS=(7 9)
+SLOTS=(2 5 6 7 9)
 DEFAULT_PROJECT=main
 
 # Keyed on the sway socket, so state resets along with the sway session.
@@ -19,6 +24,33 @@ current=$DEFAULT_PROJECT
 previous=
 load_state() {
     [ -f "$state" ] && { read -r current; read -r previous; } <"$state"
+}
+
+save_state() {
+    printf '%s\n%s\n' "$current" "$previous" >"$state"
+    pkill -RTMIN+9 -x waybar
+    return 0
+}
+
+# Serialise changes, in case a key is held down
+lock_state() {
+    exec 9>"$state.lock"
+    flock 9
+    load_state
+}
+
+fail() {
+    echo "$1" >&2
+    notify-send "Projects" "$1"
+    return 1
+}
+
+menu() {
+    local prompt=$1
+    shift
+    # wofi filters every 100ms by default, so typing a name and quickly hitting
+    # Enter would choose the stale selection
+    wofi --show dmenu --prompt "$prompt" --cache-file /dev/null --define filter_rate=10 "$@"
 }
 
 # Names go into sway commands and workspace names, so keep them simple. A
@@ -35,10 +67,7 @@ switch_to() {
     target=$(clean_name "$1")
     [ -z "$target" ] && return 1
 
-    # Serialise switches, in case the key is held down
-    exec 9>"$state.lock"
-    flock 9
-    load_state
+    lock_state
     [ "$target" = "$current" ] && return 0
 
     workspaces=$(swaymsg -t get_workspaces -r) || return 1
@@ -60,9 +89,56 @@ switch_to() {
     cmd+="workspace \"$focused\""
 
     swaymsg -q -- "$cmd" || return 1
-    printf '%s\n%s\n' "$target" "$current" >"$state"
-    pkill -RTMIN+9 -x waybar
-    return 0
+    previous=$current
+    current=$target
+    save_state
+}
+
+# The current project's workspaces have plain names, so only the state changes
+rename_current() {
+    local name
+    name=$(clean_name "$1")
+    [ -z "$name" ] && return 1
+
+    lock_state
+    [ "$name" = "$current" ] && return 0
+    if list_projects | grep -Fxq -- "$name"; then
+        fail "Project \"$name\" already exists"
+        return 1
+    fi
+    current=$name
+    save_state
+}
+
+# Send the focused window to the same slot in another project, without following
+# it. From a shared workspace there is no matching slot, so ask for one.
+move_window() {
+    local target=$1 window workspace source="" slot="" s
+    # Note the window now, as focus may change while a menu is open
+    window=$(swaymsg -t get_tree -r |
+        jq -r 'first(.. | objects | select(.focused? == true and (.type == "con" or .type == "floating_con"))) | .id')
+    if [ -z "$window" ]; then
+        fail "No window focused"
+        return 1
+    fi
+
+    workspace=$(swaymsg -t get_workspaces -r | jq -r '.[] | select(.focused) | .name')
+    for s in "${SLOTS[@]}"; do
+        case "$workspace" in
+            "$s") slot=$s source=$current ;;
+            *:"$s") slot=$s source=${workspace%:*} ;;
+        esac
+    done
+
+    [ -z "$target" ] && target=$(list_projects | grep -Fxv -- "$source" | menu "Move window to project")
+    target=$(clean_name "$target")
+    [ -z "$target" ] && return 1
+    [ -z "$slot" ] && slot=$(printf '%s\n' "${SLOTS[@]}" | menu "Workspace in $target")
+    [[ " ${SLOTS[*]} " == *" $slot "* ]] || return 1
+
+    lock_state
+    [ "$target" = "$current" ] && workspace=$slot || workspace=$target:$slot
+    swaymsg -q -- "[con_id=$window] move container to workspace \"$workspace\""
 }
 
 # Previous project first, so $mod+o then Enter also jumps back
@@ -78,14 +154,20 @@ list_projects() {
 load_state
 case "$1" in
     pick)
-        choice=$(list_projects | wofi --show dmenu --prompt "Project (current: $current)" --cache-file /dev/null)
+        choice=$(list_projects | menu "Project (current: $current)")
         [ -n "$choice" ] && switch_to "$choice"
         ;;
     last) [ -n "$previous" ] && switch_to "$previous" ;;
     switch) switch_to "$2" ;;
+    rename)
+        # --exec-search: take the typed text as is
+        name=${2:-$(menu "Rename $current to" --exec-search </dev/null)}
+        [ -n "$name" ] && rename_current "$name"
+        ;;
+    move) move_window "$2" ;;
     status) echo "$current" ;;
     *)
-        echo "Usage: $0 pick | last | switch NAME | status" >&2
+        echo "Usage: $0 pick | last | switch NAME | rename [NAME] | move [NAME] | status" >&2
         exit 2
         ;;
 esac
