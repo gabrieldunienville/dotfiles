@@ -28,6 +28,8 @@ client.urgent           $color_urgent            $color_urgent       $color_urge
 # Add gaps in between all application windows:
 gaps inner 8
 gaps outer 2
+# Only show gaps when windows are tiled side by side:
+smart_gaps on
 
 # Configure the default border:
 default_border pixel 2
