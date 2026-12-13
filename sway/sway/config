@@ -25,9 +25,10 @@ client.focused_inactive $title_outline_unfocused $background         $text_color
 client.unfocused        $title_outline_unfocused $title_bg_unfocused $text_color   $title_outline_active
 client.urgent           $color_urgent            $color_urgent       $color_urgent $color_urgent         $color_urgent
 
-# Add gaps in between all application windows:
+# Add gaps between windows. The negative outer gap cancels the inner gap at the
+# screen edges, so keep the two values matched:
 gaps inner 8
-gaps outer 2
+gaps outer -8
 # Only show gaps when windows are tiled side by side:
 smart_gaps on
 
@@ -38,8 +39,8 @@ smart_borders on
 # Hide the tab bar when there is only one tab:
 hide_edge_borders --i3 none
 
-# Set the Wallpaper:
-output * bg $HOME/wallpapers/a_moon_over_a_mountain.png fill
+# Plain background, also visible behind the transparent waybar:
+output * bg #11111b solid_color
 
 #====================================#
 # Activate the panel                 #
