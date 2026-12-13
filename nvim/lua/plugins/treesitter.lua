@@ -28,6 +28,7 @@ return {
       'terraform',
       'jinja',
       'htmldjango',
+      'cypher', -- registered manually in config below
     },
     -- Autoinstall languages that are not installed
     auto_install = true,
@@ -63,6 +64,18 @@ return {
 
     -- Prefer git instead of curl in order to improve connectivity in some environments
     require('nvim-treesitter.install').prefer_git = true
+
+    -- Cypher (Neo4j) isn't in nvim-treesitter; register it manually. Highlights live in
+    -- after/queries/cypher, injections into TS/JS strings in after/queries/ecma.
+    require('nvim-treesitter.parsers').get_parser_configs().cypher = {
+      install_info = {
+        url = 'https://github.com/taekwombo/tree-sitter-cypher',
+        files = { 'src/parser.c' },
+        branch = 'master',
+      },
+      filetype = 'cypher',
+    }
+    vim.filetype.add { extension = { cypher = 'cypher', cql = 'cypher' } }
 
     ---@diagnostic disable-next-line: missing-fields
     require('nvim-treesitter.configs').setup(opts)

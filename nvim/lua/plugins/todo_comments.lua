@@ -13,9 +13,12 @@ return {
   config = function(_, opts)
     require('todo-comments').setup(opts)
 
+    local hl = require 'todo-comments.highlight'
+
     -- Soften the body text of these keywords by blending it 50/50 with the Comment
     -- colour. The keyword badge (TodoBg*) keeps the full colour.
     local soften = { 'REVIEW', 'AGENT' }
+    local soften_ready = false
     local function blend(a, b)
       local function ch(c, shift)
         return math.floor(c / 2 ^ shift) % 256
@@ -28,13 +31,14 @@ return {
     local function soften_highlights()
       local comment = vim.api.nvim_get_hl(0, { name = 'Comment', link = false }).fg
       for _, kw in ipairs(soften) do
-        local fg = vim.api.nvim_get_hl(0, { name = 'TodoBg' .. kw, link = false }).bg
-        if comment and fg then
-          vim.api.nvim_set_hl(0, 'TodoFg' .. kw, { fg = blend(fg, comment) })
+        local color = vim.api.nvim_get_hl(0, { name = 'TodoBg' .. kw, link = false }).bg
+        if not (comment and color) then
+          return -- todo-comments hasn't defined its highlights yet
         end
+        vim.api.nvim_set_hl(0, 'TodoFg' .. kw, { fg = blend(color, comment) })
       end
+      soften_ready = true
     end
-    soften_highlights()
     -- todo-comments recreates its highlights on ColorScheme; reapply after it
     vim.api.nvim_create_autocmd('ColorScheme', {
       group = vim.api.nvim_create_augroup('TodoCommentsSoften', { clear = true }),
@@ -48,7 +52,6 @@ return {
     -- visible window). A chunk starting mid-block can't see the keyword above it, so
     -- continuation lines lose their colour. Extend each chunk up to the top of the
     -- comment block it starts in.
-    local hl = require 'todo-comments.highlight'
     hl._original_highlight = hl._original_highlight or hl.highlight
     local highlight = hl._original_highlight
     hl.highlight = function(buf, first, last, ...)
@@ -60,6 +63,10 @@ return {
           break
         end
         first = first - 1
+      end
+      -- todo-comments defers its setup, so set the softened colours on first use
+      if not soften_ready then
+        soften_highlights()
       end
       return highlight(buf, first, last, ...)
     end

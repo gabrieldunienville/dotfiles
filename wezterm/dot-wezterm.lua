@@ -115,28 +115,28 @@ local function adjust_hue(window, delta)
 end
 
 config.keys = {
-	{
-		key = "b",
-		mods = "CTRL|SHIFT",
-		action = wezterm.action_callback(function(window, pane)
-			local p = "wallpapers/an_astronaut_in_space_with_a_glowing_planet.png"
-			window:set_config_overrides({
-				window_background_image = wezterm.home_dir .. "/" .. p,
-			})
-		end),
-	},
+	-- {
+	-- 	key = "b",
+	-- 	mods = "CTRL|SHIFT",
+	-- 	action = wezterm.action_callback(function(window, pane)
+	-- 		local p = "wallpapers/an_astronaut_in_space_with_a_glowing_planet.png"
+	-- 		window:set_config_overrides({
+	-- 			window_background_image = wezterm.home_dir .. "/" .. p,
+	-- 		})
+	-- 	end),
+	-- },
 	{
 		key = "Enter",
 		mods = "SHIFT",
 		action = wezterm.action({ SendString = "\x1b\r" }),
 	},
-	{
-		key = "s",
-		mods = "CTRL|SHIFT",
-		action = wezterm.action_callback(function(window, pane)
-			cycle_background(window)
-		end),
-	},
+	-- {
+	-- 	key = "s",
+	-- 	mods = "CTRL|SHIFT",
+	-- 	action = wezterm.action_callback(function(window, pane)
+	-- 		cycle_background(window)
+	-- 	end),
+	-- },
 	{
 		key = "w",
 		mods = "CTRL|SHIFT",
